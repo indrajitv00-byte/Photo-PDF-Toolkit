@@ -2,74 +2,172 @@
 <html lang="en"><head><meta charset="UTF-8">
 <title>Photo & PDF Toolkit</title>
 <style>
-:root{--bg:#f4f5f8;--card:#fff;--ink:#1c2030;--mute:#6b7285;--line:#e3e6ee;--ac:#4f46e5;--ac2:#eef0ff;--ok:#16a34a;--err:#dc2626;--bad:#fde8e8;--good:#e3f6e8}
-@media(prefers-color-scheme:dark){:root{--bg:#14161d;--card:#1d2029;--ink:#eceef5;--mute:#9aa1b5;--line:#2c3040;--ac:#818cf8;--ac2:#252a4a;--bad:#4a2226;--good:#1f3a2a}}
-*{box-sizing:border-box}body{margin:0;font:14px -apple-system,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden;display:grid;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto 1fr auto}
-header{grid-column:1/3;padding:14px 20px;display:flex;gap:10px;align-items:center;background:var(--card);border-bottom:1px solid var(--line)}
-header h1{font-size:16px;margin:0 12px 0 0}
-button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;border-radius:8px;cursor:pointer}
-button:hover{border-color:var(--ac)}button.p{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}button:disabled{opacity:.5;cursor:default}
-main{min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column}#list{overflow:auto;padding:16px;position:relative;flex:1}main.has #list{flex:none;height:140px;padding:10px 16px;border-top:1px solid var(--line);background:var(--card)}main:not(.has) #pv{display:none}#pv{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px}.pane{display:flex;flex-direction:column;min-height:0}.pane h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600}.box{flex:1;min-height:0;position:relative;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:repeating-conic-gradient(#8881 0 25%,#0000 0 50%) 0 0/16px 16px,var(--card)}.box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.box em{position:absolute;top:8px;right:8px;background:var(--ac);color:#fff;padding:3px 10px;border-radius:12px;font-size:12px;font-style:normal}.pane p{margin:8px 0 0;font-size:13px;color:var(--mute);min-height:18px}.pane p b{color:var(--ink)}.it{cursor:pointer}.it.sel{outline:2px solid var(--ac);outline-offset:-2px}
-#drop{border:2px dashed var(--line);border-radius:14px;height:100%;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);gap:6px;text-align:center}
-#drop b{font-size:16px;color:var(--ink)}body.over #list{outline:2px dashed var(--ac);outline-offset:-8px}
-.grid{display:grid;grid-auto-flow:column;grid-auto-columns:110px;gap:10px}
-.it{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;position:relative}
-.it img{width:100%;height:64px;object-fit:cover;display:block;background:var(--line)}
-.it span{display:block;padding:6px 8px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.it i{position:absolute;top:4px;right:4px;background:#000a;color:#fff;border-radius:50%;width:20px;height:20px;text-align:center;line-height:20px;font-style:normal;cursor:pointer;font-size:12px}
-aside{background:var(--card);border-left:1px solid var(--line);overflow:auto;padding:6px 16px 16px}
-details{border-bottom:1px solid var(--line);padding:10px 0}summary{font-weight:600;cursor:pointer;padding:4px 0}
-label{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--mute)}label>*:last-child:not(input[type=checkbox]):not(input[type=radio]){margin-left:auto}
-input[type=number],input[type=text],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:110px}
-input[type=text]{width:160px}select{width:auto;max-width:180px}input[type=range]{width:140px;accent-color:var(--ac)}
-.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.row button{padding:5px 10px;font-size:12px}.row button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
-footer{grid-column:1/3;background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:14px}
-#bar{flex:1;height:8px;background:var(--line);border-radius:4px;overflow:hidden}#bar div{height:100%;width:0;background:var(--ac);transition:width .15s}
-#msg{color:var(--mute);min-width:200px}.hide{display:none!important}
-#tabs{display:flex;gap:4px;margin-right:auto}#tabs button{background:none;border-color:transparent;color:var(--mute);font-weight:600}#tabs button:hover{border-color:var(--line)}#tabs button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}#imgBtns{display:flex;gap:10px}
-#pdf{display:none;grid-column:1/3;grid-row:2/4;grid-template-columns:minmax(0,1fr) 340px;min-height:0}
+:root{--bg:#f2f5f7;--card:#fff;--ink:#16202c;--mute:#637184;--line:#e0e6ec;--ac:#0f9d8a;--ac2:#e0f5f1;--onac:#fff;--ok:#15803d;--err:#dc2626;--bad:#fdecec;--good:#e1f4e8;--rail:#12202e;--rail2:#1d3144;--railink:#c3d1de;--sh:0 1px 2px #1b2e4012,0 6px 18px #1b2e4014}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1620;--card:#162230;--ink:#e8eef4;--mute:#92a2b3;--line:#25364a;--ac:#2dd4bf;--ac2:#12353a;--onac:#05231f;--ok:#4ade80;--err:#f87171;--bad:#40222a;--good:#14362a;--rail:#09111a;--rail2:#14222f;--sh:0 1px 2px #0006,0 6px 18px #0005}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);height:100vh;overflow:hidden;display:grid;grid-template-columns:236px minmax(0,1fr) 360px;grid-template-rows:minmax(0,1fr) auto}
+.hide{display:none!important}
+/* ---- left navigation ---- */
+header{grid-column:1;grid-row:1/3;background:var(--rail);color:var(--railink);display:flex;flex-direction:column;padding:20px 12px;overflow:auto}
+header h1{font-size:15px;color:#fff;margin:0 8px 6px;display:flex;align-items:center;gap:10px;line-height:1.2}
+header h1 img{background:#fff;border-radius:9px;padding:3px;flex:none}
+#tabs{display:flex;flex-direction:column;gap:2px}
+#tabs .gt{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:#7b8fa3;margin:18px 12px 6px;font-weight:700}
+#tabs button{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:0;border-radius:11px;color:var(--railink);padding:10px 12px;font-weight:500;font-size:14px}
+#tabs button:hover{background:var(--rail2);color:#fff}
+#tabs button.on{background:var(--ac);color:var(--onac);font-weight:700}
+.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* ---- buttons ---- */
+button{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px;border-radius:999px;cursor:pointer;transition:border-color .12s,background .12s,color .12s}
+button:hover:not(:disabled){border-color:var(--ac);color:var(--ac)}
+button.p,#addF{background:var(--ac);color:var(--onac);border-color:var(--ac)}
+button.p:hover:not(:disabled),#addF:hover{color:var(--onac);filter:brightness(1.07)}
+button.p{padding:12px 30px;font-size:15px;box-shadow:0 4px 14px #0f9d8a44}
+button:disabled{opacity:.4;cursor:default}
+/* ---- photo tool: main area ---- */
+main{grid-column:2;grid-row:1;min-height:0;min-width:0;overflow:hidden;display:flex;flex-direction:column}
+#imgBtns{display:flex;gap:10px;padding:18px 24px 0;flex:none}
+#list{overflow:auto;padding:16px 24px 20px;position:relative;flex:1}
+main.has #list{flex:none;height:156px;padding:6px 24px 14px}
+main:not(.has) #pv{display:none}
+#pv{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:16px 24px 6px}
+.pane{display:flex;flex-direction:column;min-height:0;background:var(--card);border-radius:18px;padding:14px;box-shadow:var(--sh)}
+.pane h4{margin:0 0 10px;font-size:13px;color:var(--mute);font-weight:700}
+.box{flex:1;min-height:0;position:relative;border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#8881 0 25%,#0000 0 50%) 0 0/16px 16px,var(--bg)}
+.box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.box em{position:absolute;top:10px;right:10px;background:var(--ac);color:var(--onac);padding:3px 12px;border-radius:12px;font-size:12px;font-style:normal;font-weight:600}
+.pane p{margin:10px 0 0;font-size:13px;color:var(--mute);min-height:18px}.pane p b{color:var(--ink)}
+.grid{display:grid;grid-auto-flow:column;grid-auto-columns:116px;gap:12px;padding:4px 2px}
+.it{background:var(--card);border-radius:14px;overflow:hidden;position:relative;cursor:pointer;box-shadow:var(--sh);transition:transform .12s}
+.it:hover{transform:translateY(-2px)}.it.sel{outline:3px solid var(--ac);outline-offset:-3px}
+.it img{width:100%;height:78px;object-fit:cover;display:block;background:var(--line)}
+.it span{display:block;padding:7px 9px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it i{position:absolute;top:5px;right:5px;background:#000a;color:#fff;border-radius:50%;width:22px;height:22px;text-align:center;line-height:22px;font-style:normal;cursor:pointer;font-size:12px}
+.it i:hover{background:var(--err)}
+/* ---- drop zones ---- */
+#drop,#pDrop{border:2.5px dashed var(--line);border-radius:22px;height:100%;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);gap:8px;text-align:center;background:var(--card);padding:24px}
+#drop::before,#pDrop::before{content:"";width:72px;height:72px;border-radius:50%;margin-bottom:6px;background:var(--ac2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f9d8a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 16V4M7 9l5-5 5 5'/%3E%3Cpath d='M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3'/%3E%3C/svg%3E") center/34px no-repeat}
+#drop b,#pDrop b{font-size:19px;color:var(--ink)}
+body.over #list,body.over #pBody{outline:3px dashed var(--ac);outline-offset:-10px;border-radius:22px}
+/* ---- settings cards ---- */
+aside,#pSide{overflow:auto;padding:16px 18px 16px 0;background:none}
+aside{grid-column:3;grid-row:1}
+details{background:var(--card);border-radius:18px;box-shadow:var(--sh);margin-bottom:12px;padding:0 0 4px}
+summary{font-weight:700;font-size:14px;cursor:pointer;padding:15px 18px;list-style:none;display:flex;align-items:center;justify-content:space-between}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .15s;margin-right:3px}
+details[open]>summary::after{transform:rotate(-135deg);margin-top:5px}
+details[open]>summary{padding-bottom:8px}
+details>:not(summary){margin-left:18px;margin-right:18px}
+details p,#pSide p{margin-top:8px;margin-bottom:8px;color:var(--mute);line-height:1.5}
+details small{color:var(--mute);display:block;margin-top:6px;margin-bottom:10px}
+label{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:12px;margin-bottom:12px;color:var(--ink);font-weight:600;font-size:13px}
+label>span{flex:1 1 100%;display:flex;gap:6px;align-items:center;font-weight:400;color:var(--mute)}
+input[type=number],input[type=text],select{font:inherit;font-weight:500;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:11px;padding:9px 12px;flex:1 1 100%;width:100%;max-width:none;outline:none}
+label>input[type=text]{width:100%!important}
+label>span input[type=number]{flex:1;min-width:0}
+input:focus,select:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}
+input[type=range]{flex:1 1 55%;width:auto;accent-color:var(--ac);height:22px}
+output{font-weight:700;min-width:30px;text-align:right}
+input[type=color]{width:46px;height:32px;padding:2px;border:1.5px solid var(--line);border-radius:9px;background:var(--bg);flex:none;cursor:pointer}
+label>button{padding:6px 16px;font-size:13px}
+input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:38px;height:22px;margin:0;border-radius:22px;background:var(--line);position:relative;cursor:pointer;transition:background .15s}
+input[type=checkbox]::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .15s}
+input[type=checkbox]:checked{background:var(--ac)}input[type=checkbox]:checked::after{transform:translateX(16px)}
+label:has(>input[type=checkbox]){flex-wrap:nowrap;font-weight:500;line-height:1.35}
+.row{display:flex;margin-top:8px;margin-bottom:12px;border:1.5px solid var(--line);border-radius:999px;overflow:hidden;background:var(--bg)}
+.row button{flex:1;border:0;border-radius:0;padding:8px 0;background:none;font-size:13px}
+.row button.on{background:var(--ac);color:var(--onac)}
+.row button:hover:not(:disabled):not(.on){background:var(--ac2)}
+#pSide .step{display:flex;gap:10px;margin-top:10px;margin-bottom:10px;color:var(--mute);line-height:1.45}
+#pSide .step b.k{flex:none;width:92px;color:var(--ink)}
+/* ---- bottom action bars ---- */
+footer,#pFoot{background:var(--card);display:flex;align-items:center;gap:14px;box-shadow:0 -1px 0 var(--line)}
+footer{grid-column:2/4;grid-row:2;padding:14px 24px}
+#pFoot{padding:14px 24px}
+#msg,#pFoot #pMsg{flex:1;color:var(--mute);min-width:0;font-weight:500}
+#bar,#pBar{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+#bar{flex:1}#pBar{width:200px}
+#bar div,#pBar div{height:100%;width:0;background:linear-gradient(90deg,var(--ac),#5eead4);border-radius:6px;transition:width .15s}
+/* ---- PDF tools ---- */
+#pdf{display:none;grid-column:2/4;grid-row:1/3;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
 body.pdf main,body.pdf aside,body.pdf footer,body.pdf #imgBtns{display:none}body.pdf #pdf{display:grid}
-#pMain{display:flex;flex-direction:column;min-height:0;min-width:0}#pBody{flex:1;min-height:0;overflow:auto;padding:16px}body.over #pBody{outline:2px dashed var(--ac);outline-offset:-8px}
-#pDrop{border:2px dashed var(--line);border-radius:14px;height:100%;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);gap:6px;text-align:center}#pDrop b{font-size:16px;color:var(--ink)}
-.pr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px}.pr.bad{border-color:var(--err)}
-.pr .n{width:22px;text-align:center;color:var(--mute);font-weight:600}.pr .nm{flex:1;min-width:0}.pr .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pr .nm small{color:var(--mute)}.pr .nm small.ok{color:var(--ok)}.pr .nm small.er{color:var(--err)}.pr button{padding:4px 9px;font-size:12px}
-#pSide{background:var(--card);border-left:1px solid var(--line);overflow:auto;padding:6px 16px 16px}#pSide p{margin:6px 0;color:var(--mute);line-height:1.45}
-#pFoot{background:var(--card);border-top:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;gap:14px}#pFoot #pMsg{flex:1;color:var(--mute);min-width:0}
-#pBar{width:180px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}#pBar div{height:100%;width:0;background:var(--ac);transition:width .15s}
-
-#iPrev{margin-top:16px}#iPrev h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:600}#iPrev h4 b{color:var(--ink)}
-.iGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
-.iFig{margin:0;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px}.iFig svg{width:100%;height:auto;max-height:260px;display:block}.iFig figcaption{font-size:12px;color:var(--mute);margin-top:6px}
-.iSh{fill:#fff;stroke:var(--mute);stroke-width:1;vector-effect:non-scaling-stroke}.iPg{fill:var(--ac2);stroke:var(--ac);stroke-width:1.5;vector-effect:non-scaling-stroke}.iPg.iOutline{fill:none}.iBl{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}.iNumBg{fill:var(--card);fill-opacity:.9;stroke:var(--line);stroke-width:.5}.iFig text{fill:var(--ac);font-weight:700;font-family:inherit}.iFig text.iNum{fill:var(--ink)}
-.iNote{margin:10px 0 0;padding:0 0 0 18px;color:var(--mute);font-size:13px;line-height:1.5}.iErr{color:var(--err);margin:8px 0}
-
-#tabs{flex-wrap:wrap}#tabs button{white-space:nowrap}header{flex-wrap:wrap}
-#pgBar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}
-#pgBar>div:not(.hide){display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center}#pgBar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-#pgBar .lab{font-size:12px;color:var(--mute);font-weight:600}#pgBar button{padding:6px 10px;font-size:13px}#pgBar button.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
-#pgBar button.dng:hover:not(:disabled){border-color:var(--err);color:var(--err)}#pgBar .sp{margin-left:auto}#pgHint{flex-basis:100%;color:var(--mute);font-size:12px}
-#pgGrid{display:grid;grid-template-columns:repeat(auto-fill,calc(var(--cw,150px) + 16px));gap:10px;justify-content:center;align-content:start;position:relative}
-.pgc{position:relative;padding:6px;border:2px solid transparent;border-radius:10px;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}
-.pgc:hover{background:var(--ac2)}.pgc.sel{border-color:var(--ac);background:var(--ac2)}.pgc.dragging{opacity:.35}
-.pgc .th{display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:6px;overflow:hidden}
-.pgc .th img,.pgc .th .bp{flex:none;background:#fff;box-shadow:0 1px 4px #0004;pointer-events:none;-webkit-user-drag:none}
+#pMain{display:flex;flex-direction:column;min-height:0;min-width:0}
+#pBody{flex:1;min-height:0;overflow:auto;padding:20px 24px}
+.pr{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px 16px;margin-bottom:10px;box-shadow:var(--sh)}
+.pr.bad{outline:2px solid var(--err)}
+.pr .n{width:28px;height:28px;line-height:28px;border-radius:50%;background:var(--ac2);color:var(--ac);text-align:center;font-weight:700;flex:none}
+.pr .nm{flex:1;min-width:0}.pr .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pr .nm small{color:var(--mute)}.pr .nm small.ok{color:var(--ok)}.pr .nm small.er{color:var(--err)}
+.pr button{padding:5px 12px;font-size:12px}
+/* ---- page organizer / blank remover ---- */
+#pgBar{background:var(--card);margin:16px 24px 0;border-radius:18px;box-shadow:var(--sh);padding:12px 16px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+#pgBar>div:not(.hide){display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+#pgBar .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#pgBar .lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);font-weight:700}
+#pgBar button{padding:6px 13px;font-size:13px}
+#pgBar button.on{background:var(--ac);border-color:var(--ac);color:var(--onac)}
+#pgBar button.dng:hover:not(:disabled){border-color:var(--err);color:var(--err)}
+#pgBar .sp{margin-left:auto}#pgBar .sp input{flex:none;width:150px}
+#pgHint{flex-basis:100%;color:var(--mute);font-size:12.5px}
+#pgGrid{display:grid;grid-template-columns:repeat(auto-fill,calc(var(--cw,150px) + 20px));gap:12px;justify-content:center;align-content:start;position:relative}
+.pgc{position:relative;padding:8px;border:2.5px solid transparent;border-radius:16px;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none;background:var(--card);box-shadow:var(--sh)}
+.pgc:hover{border-color:var(--ac2)}.pgc.sel{border-color:var(--ac);background:var(--ac2)}.pgc.dragging{opacity:.35}
+.pgc .th{display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:10px;overflow:hidden}
+.pgc .th img,.pgc .th .bp{flex:none;background:#fff;box-shadow:0 1px 5px #0005;pointer-events:none;-webkit-user-drag:none}
 .pgc .th .bp{display:flex;align-items:center;justify-content:center;color:#8a8fa0;font-size:12px}
-.pgc .pn{font-size:12px;color:var(--mute);margin-top:5px;font-weight:600}.pgc .tg{font-size:11px;color:var(--ac);min-height:15px;margin-top:2px}
-.pgc .qa{position:absolute;top:10px;left:0;right:0;display:none;justify-content:center;gap:4px;z-index:2}.pgc:hover .qa{display:flex}
-.qa button{padding:2px 8px;font-size:14px;border-radius:14px;background:var(--card);box-shadow:0 1px 4px #0006;line-height:1.3}
+.pgc .pn{font-size:12px;color:var(--mute);margin-top:6px;font-weight:700}
+.pgc .tg{font-size:11px;color:var(--ac);min-height:16px;margin-top:2px;font-weight:600}
+.pgc .qa{position:absolute;top:12px;left:0;right:0;display:none;justify-content:center;gap:5px;z-index:2}.pgc:hover .qa{display:flex}
+.qa button{padding:2px 9px;font-size:14px;border-radius:14px;box-shadow:0 2px 6px #0006;line-height:1.3}
 .qa button[data-a=x]:hover{color:var(--err);border-color:var(--err)}
 .pgc.bl{border-color:var(--err);background:var(--bad)}.pgc.bl .th img{opacity:.45}.pgc.bl .th .bp{opacity:.6}
-.chip{display:inline-block;font-size:11px;font-weight:700;padding:2px 9px;border-radius:10px;background:var(--line);color:var(--mute)}.chip.rm{background:var(--err);color:#fff}.chip.keep{background:var(--good);color:var(--ok)}
-.chip small{font-weight:400}
-#pgMark{position:absolute;width:4px;background:var(--ac);border-radius:2px;pointer-events:none;z-index:5}
-.ghost{position:fixed;pointer-events:none;z-index:99;background:var(--ac);color:#fff;padding:6px 12px;border-radius:16px;font-weight:600;font-size:13px;box-shadow:0 2px 8px #0006}
-#pSide .step{display:flex;gap:8px;margin:8px 0;color:var(--mute);line-height:1.45}#pSide .step b.k{flex:none;color:var(--ink)}
-</style></head><body>
-<header><h1><img src="logo.png" height="26" style="vertical-align:middle"> Photo & PDF Toolkit</h1></h1>
-<nav id="tabs"><button data-t="img" class="on">Images</button><button data-t="merge">Merge PDF</button><button data-t="split">Split PDF</button><button data-t="org">Organize pages</button><button data-t="blank">Remove blank pages</button><button data-t="impose">Impose</button><button data-t="comp">Compress PDF</button></nav>
-<div id="imgBtns"><button id="addF">Add files</button><button id="addD">Add folder</button><button id="clr">Clear</button></div></header>
+.chip{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:12px;background:var(--line);color:var(--mute)}
+.chip.rm{background:var(--err);color:#fff}.chip.keep{background:var(--good);color:var(--ok)}.chip small{font-weight:400;display:inline;margin:0}
+#pgMark{position:absolute;width:5px;background:var(--ac);border-radius:3px;pointer-events:none;z-index:5}
+.ghost{position:fixed;pointer-events:none;z-index:99;background:var(--ac);color:var(--onac);padding:7px 14px;border-radius:18px;font-weight:700;font-size:13px;box-shadow:0 4px 12px #0007}
+/* ---- impose preview ---- */
+#iPrev{margin-top:16px}#iPrev h4{margin:0 0 10px;font-size:13px;color:var(--mute);font-weight:600}#iPrev h4 b{color:var(--ink)}
+.iGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.iFig{margin:0;background:var(--card);border-radius:16px;padding:10px;box-shadow:var(--sh)}
+.iFig svg{width:100%;height:auto;max-height:260px;display:block}.iFig figcaption{font-size:12px;color:var(--mute);margin-top:8px;font-weight:600}
+.iSh{fill:#fff;stroke:var(--mute);stroke-width:1;vector-effect:non-scaling-stroke}
+.iPg{fill:var(--ac2);stroke:var(--ac);stroke-width:1.5;vector-effect:non-scaling-stroke}.iPg.iOutline{fill:none}
+.iBl{fill:none;stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}
+.iNumBg{fill:var(--card);fill-opacity:.9;stroke:var(--line);stroke-width:.5}.iFig text{fill:var(--ac);font-weight:700;font-family:inherit}.iFig text.iNum{fill:var(--ink)}
+.iNote{margin:12px 0 0;padding:0 0 0 18px;color:var(--mute);font-size:13px;line-height:1.5}.iErr{color:var(--err);margin:8px 0}
 
-<main id="main"><div id="pv"><div class="pane"><h4 id="hA">Original</h4><div class="box"><img id="pvA" alt=""></div><p id="capA"></p></div><div class="pane"><h4>Preview with your settings</h4><div class="box"><img id="pvB" alt=""><em id="busy" class="hide">Updating…</em></div><p id="capB"></p></div></div><div id="list"><div id="drop"><b>Drop photos or folders here</b>or use “Add files” above<small>JPG · PNG · WebP · TIFF · GIF · BMP</small></div><div class="grid hide" id="grid"></div></div></main>
+/* ---- previews for Compress / To PDF / PDF to Word ---- */
+#pList.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;align-items:start}
+.pr.pvc{display:block;padding:16px 18px}
+.pvh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.pvh .nm{flex:1;min-width:0}
+.pvg{display:grid;grid-template-columns:repeat(auto-fill,128px);gap:14px;justify-content:start}
+.pvp{text-align:center}
+.pvp .th,.pvt .th{display:flex;align-items:center;justify-content:center;background:var(--bg);border-radius:12px;overflow:hidden}
+.pvp .th{width:128px;height:177px}
+.pvp .th img,.pvp .th .bp{flex:none;background:#fff;box-shadow:0 1px 5px #0005}
+.pvp .th .bp,.pvt .bp{display:flex;align-items:center;justify-content:center;color:#8a8fa0;font-size:12px;text-align:center;padding:6px}
+.pvp .pn{font-size:12px;color:var(--mute);font-weight:700;margin-top:6px}
+.pvmore{margin-top:14px}
+.pr.pvt{display:block;padding:12px;position:relative;text-align:center}
+.pvt .th{width:100%;height:240px}
+.pvt .rm{position:absolute;top:10px;right:10px;z-index:2;padding:2px 10px;font-size:12px;box-shadow:0 2px 6px #0005}
+.pvt .sheet{background:#fff;box-shadow:0 2px 8px #0006;box-sizing:border-box;display:flex;flex:none;overflow:hidden}
+.pvt .sheet img{width:100%;height:100%;object-fit:contain;display:block}
+.pvt .nmt{font-weight:700;margin-top:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvt .sub{font-size:12px;color:var(--mute);margin-top:2px;min-height:17px}.pvt .sub.er{color:var(--err)}.pvt .sub.ok{color:var(--ok)}
+.pvt .docT{width:150px;height:200px;background:#fff;border-radius:6px;box-shadow:0 2px 8px #0006;overflow:hidden;display:flex;flex-direction:column;flex:none}
+.pvt .docT i{display:block;height:46px;color:#fff;font-style:normal;font-weight:800;font-size:15px;line-height:46px;letter-spacing:.04em}
+.pvt .docT u{display:block;height:7px;margin:9px 14px 0;background:var(--line);border-radius:4px;text-decoration:none}
+.pvt .docT u:nth-of-type(odd){margin-right:30px}
+.pvt .docT span{margin:auto 8px 12px;font-size:11px;color:#8a8fa0}
+.pvnote{grid-column:1/-1;background:var(--ac2);border-radius:14px;padding:11px 16px;font-weight:500}
+</style></head><body>
+<header><h1><img src="logo.png" height="26" style="vertical-align:middle"> Photo &amp; PDF Toolkit</h1>
+<nav id="tabs"><span class="gt">Photos</span><button data-t="img" class="on"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/></svg>Resize images</button><span class="gt">Organize PDFs</span><button data-t="merge"><svg class="ic" viewBox="0 0 24 24"><path d="M6 4v5c0 3 2 4 6 4s6 1 6 4v3"/><path d="M18 4v5"/></svg>Merge PDFs</button><button data-t="split"><svg class="ic" viewBox="0 0 24 24"><path d="M12 21v-8M12 13L6 6M12 13l6-7"/><path d="M4 6h4M16 6h4"/></svg>Split PDF</button><button data-t="org"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Organize pages</button><button data-t="blank"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M4 20L20 4"/></svg>Remove blank pages</button><button data-t="impose"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18M3 12h18"/></svg>Print layout (Impose)</button><span class="gt">Shrink &amp; convert</span><button data-t="comp"><svg class="ic" viewBox="0 0 24 24"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>Compress PDF</button><button data-t="topdf"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M12 11v6M9 14l3 3 3-3"/></svg>Convert to PDF</button><button data-t="toword"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></svg>PDF to Word</button></nav>
+</header>
+
+<main id="main"><div id="imgBtns"><button id="addF">+ Add photos</button><button id="addD">Add a folder</button><button id="clr">Clear all</button></div><div id="pv"><div class="pane"><h4 id="hA">Original</h4><div class="box"><img id="pvA" alt=""></div><p id="capA"></p></div><div class="pane"><h4>Preview with your settings</h4><div class="box"><img id="pvB" alt=""><em id="busy" class="hide">Updating…</em></div><p id="capB"></p></div></div><div id="list"><div id="drop"><b>Drop photos or folders here</b>or click “Add photos” at the top<small>JPG · PNG · WebP · TIFF · GIF · BMP</small></div><div class="grid hide" id="grid"></div></div></main>
 
 <aside>
 <details open><summary>1 · Output format</summary>
@@ -191,6 +289,15 @@ body.pdf main,body.pdf aside,body.pdf footer,body.pdf #imgBtns{display:none}body
 <p>Scanner shadows, punch-hole marks and page numbers near the border will not count as content.</p>
 <p>Pages marked in red will be removed. <b>Click any page</b> to change your mind. Your original file is never changed.</p>
 <p>Links, bookmarks and form fields are not carried over.</p></details>
+<details open id="o-topdf" class="hide"><summary>Convert to PDF</summary>
+<p>Add pictures, Word, Excel or PowerPoint files. Each file becomes its own PDF, unless you combine the pictures below.</p>
+<label><input type="checkbox" id="tpCombine">Combine all pictures into one PDF</label>
+<label>Picture page size<select id="tpPage"><option value="a4">A4</option><option value="letter">US Letter</option><option value="fit">Same size as the picture</option></select></label>
+<label>Page margin (mm)<input type="number" id="tpMargin" value="10" min="0" step="1"></label>
+<p id="cvPdfEng"></p></details>
+<details open id="o-toword" class="hide"><summary>Convert PDF to Word</summary>
+<label>Method<select id="twMethod"><option value="auto">Automatic (recommended)</option><option value="word">Microsoft Word</option><option value="basic">Editable text only (built in)</option><option value="libreoffice">LibreOffice (keeps the layout)</option></select></label>
+<p id="twHelp"></p></details>
 <details open id="o-save" class="hide"><summary>Save to</summary>
 <label>Folder<button id="pPick" style="padding:5px 10px">Choose…</button></label><div id="pOutShow" style="font-size:12px;color:var(--mute);word-break:break-all">Same folder as original</div></details>
 </div>
@@ -259,12 +366,12 @@ $('go').onclick=async()=>{$('go').disabled=true;
 
 /* ---------- PDF tools: merge / split / compress ---------- */
 let tool='img',pOut=null,pBusy=false;const isPg=t=>t==='org'||t==='blank';
-const PDF={merge:[],split:[],comp:[],impose:[],org:[],blank:[]};let iErr='',iT=0,iSeq=0;
-const TOOL={merge:{btn:'Merge',one:false,msg:'Add two or more PDFs to merge'},split:{btn:'Split',one:true,msg:'Choose a PDF to split'},comp:{btn:'Compress',one:false,msg:'Add PDFs to compress'},impose:{btn:'Impose',one:true,msg:'Choose a PDF to impose'},org:{btn:'Save PDF',one:true,msg:'Choose a PDF to organize'},blank:{btn:'Save without blank pages',one:true,msg:'Choose a PDF to check for blank pages'}};
+const PDF={merge:[],split:[],comp:[],impose:[],org:[],blank:[],topdf:[],toword:[]};let iErr='',iT=0,iSeq=0;
+const TOOL={merge:{btn:'Merge',one:false,msg:'Add two or more PDFs to merge'},split:{btn:'Split',one:true,msg:'Choose a PDF to split'},comp:{btn:'Compress',one:false,msg:'Add PDFs to compress'},impose:{btn:'Impose',one:true,msg:'Choose a PDF to impose'},org:{btn:'Save PDF',one:true,msg:'Choose a PDF to organize'},blank:{btn:'Save without blank pages',one:true,msg:'Choose a PDF to check for blank pages'},topdf:{btn:'Convert to PDF',one:false,msg:'Add pictures, Word, Excel or PowerPoint files'},toword:{btn:'Convert to Word',one:false,msg:'Add PDFs to convert to Word'}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const baseName=p=>p.split(/[\\/]/).pop(),dirOf=p=>p.replace(/[\\/][^\\/]*$/,'');
 const pdfApi={
- pick:async multi=>{const r=await T.dialog.open({multiple:multi,filters:[{name:'PDF',extensions:['pdf']}]});return r?(Array.isArray(r)?r:[r]):[]},
+ pick:async(multi,conv)=>{const r=await T.dialog.open({multiple:multi,filters:conv?[{name:'Pictures and Office files',extensions:CV_EXT}]:[{name:'PDF',extensions:['pdf']}]});return r?(Array.isArray(r)?r:[r]):[]},
  info:paths=>inv('pdf_info',{paths}),
  merge:(paths,out)=>inv('pdf_merge',{paths,out}),
  split:(path,mode,spec,outDir)=>inv('pdf_split',{path,mode,spec,outDir}),
@@ -274,19 +381,20 @@ const setP=t=>$('pMsg').textContent=t;
 function setTool(t){tool=t;document.body.classList.toggle('pdf',t!=='img');
  [...$('tabs').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));
  if(t==='img')return;
- ['merge','split','comp','impose','org','blank'].forEach(k=>$('o-'+k).classList.toggle('hide',k!==t));
+ ['merge','split','comp','impose','org','blank','topdf','toword'].forEach(k=>$('o-'+k).classList.toggle('hide',k!==t));
+ if(t==='topdf'||t==='toword')convInit().then(()=>{if(tool==='topdf')pRender(true)});
  if(t==='impose'){iFillSheets();iUi()}
  $('o-save').classList.toggle('hide',t==='merge'||t==='impose'||isPg(t));$('pGo').textContent=TOOL[t].btn;pRender()}
 function pRender(keepMsg){if(isPg(tool))return pgRender(keepMsg);$('pgBar').classList.add('hide');$('pgGrid').classList.add('hide');const L=PDF[tool],m=TOOL[tool],ok=L.filter(f=>!f.error);
  $('pDrop').classList.toggle('hide',L.length>0);$('pList').classList.toggle('hide',!L.length);
- $('pList').innerHTML=L.map((f,i)=>`<div class="pr${f.error?' bad':''}" data-i="${i}">${tool==='merge'?`<span class="n">${i+1}</span>`:''}<div class="nm"><b title="${esc(f.path)}">${esc(baseName(f.path))}</b>${f.error?`<small class="er">${esc(f.error)}</small>`:`<small>${f.pages} page${f.pages===1?'':'s'} · ${fmtB(f.bytes)}</small>`}${f.note?` <small class="${f.noteCls||''}">${esc(f.note)}</small>`:''}</div>${tool==='merge'?`<button data-a="up"${i?'':' disabled'}>↑</button><button data-a="dn"${i<L.length-1?'':' disabled'}>↓</button>`:''}<button data-a="rm">✕</button></div>`).join('');
- $('pAdd').textContent=m.one?'Choose PDF':'Add PDFs';
+ $('pList').innerHTML=pvHtml(L)||L.map((f,i)=>`<div class="pr${f.error?' bad':''}" data-i="${i}">${tool==='merge'?`<span class="n">${i+1}</span>`:''}<div class="nm"><b title="${esc(f.path)}">${esc(baseName(f.path))}</b>${f.error?`<small class="er">${esc(f.error)}</small>`:f.kind?`<small>${esc(f.kind)}</small>`:`<small>${f.pages} page${f.pages===1?'':'s'} · ${fmtB(f.bytes)}</small>`}${f.note?` <small class="${f.noteCls||''}">${esc(f.note)}</small>`:''}</div>${tool==='merge'?`<button data-a="up"${i?'':' disabled'}>↑</button><button data-a="dn"${i<L.length-1?'':' disabled'}>↓</button>`:''}<button data-a="rm">✕</button></div>`).join('');pvAfter();
+ $('pAdd').textContent=m.one?'Choose PDF':tool==='topdf'?'Add files':'Add PDFs';
  $('pGo').disabled=pBusy||(tool==='merge'?ok.length<2:ok.length<1)||(tool==='impose'&&!!iErr);
  $('sPages').textContent=tool==='split'&&ok[0]?`This PDF has ${ok[0].pages} pages.`:'';
  if(tool==='impose')iSchedule();
  if(keepMsg)return;$('pBar').firstChild.style.width='0';
- setP(!L.length?m.msg:tool==='merge'?`${ok.length} PDFs · ${ok.reduce((a,f)=>a+f.pages,0)} pages in total`:(tool==='split'||tool==='impose')&&ok[0]?`${ok[0].pages} pages`:`${ok.length} PDF${ok.length===1?'':'s'} ready`)}
-async function pdfAdd(paths){let list=(paths||[]).filter(p=>/\.pdf$/i.test(p));
+ setP(!L.length?m.msg:tool==='merge'?`${ok.length} PDFs · ${ok.reduce((a,f)=>a+f.pages,0)} pages in total`:(tool==='split'||tool==='impose')&&ok[0]?`${ok[0].pages} pages`:`${ok.length} ${tool==='topdf'?'file':'PDF'}${ok.length===1?'':'s'} ready`)}
+async function pdfAdd(paths){if(tool==='topdf')return convAdd(paths);let list=(paths||[]).filter(p=>/\.pdf$/i.test(p));
  if(!list.length){setP('Only PDF files can be added here');return}
  const L=PDF[tool];
  if(TOOL[tool].one)list=list.slice(0,1);else list=list.filter(p=>!L.some(f=>f.path===p));
@@ -299,9 +407,10 @@ async function pdfAdd(paths){let list=(paths||[]).filter(p=>/\.pdf$/i.test(p));
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(b&&!pBusy)setTool(b.dataset.t)};
 $('pList').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b||pBusy)return;
  const i=+b.closest('.pr').dataset.i,L=PDF[tool];
+ if(b.dataset.a==='more'){L[i].all=true;pRender(true);return}
  if(b.dataset.a==='rm'){L.splice(i,1);if(tool==='impose'){iSeq++;pgGc()}}else{const j=b.dataset.a==='up'?i-1:i+1;[L[i],L[j]]=[L[j],L[i]]}
  pRender()};
-$('pAdd').onclick=async()=>pdfAdd(await pdfApi.pick(!TOOL[tool].one));
+$('pAdd').onclick=async()=>pdfAdd(await pdfApi.pick(!TOOL[tool].one,tool==='topdf'));
 $('pClr').onclick=()=>{if(pBusy)return;PDF[tool].length=0;if(tool==='impose'){iSeq++;pgGc()}pRender()};
 $('pPick').onclick=async()=>{const d=await api.pickFolder();if(d){pOut=d;$('pOutShow').textContent=d}};
 const S_HELP={ranges:'Each range becomes its own file. Example: 1-3, 4-6, 7-',extract:'All listed pages go into one new file. Example: 1-3, 7',every:'Creates one file for every N pages. Use 1 to save every page separately.'};
@@ -332,6 +441,19 @@ $('pGo').onclick=async()=>{if(isPg(tool))return pgSave();const t=tool,ok=PDF[t].
    const r=await inv('pdf_impose',{path:first,opts:o,out});
    $('pBar').firstChild.style.width='100%';setP(`Created ${r.sheets} page${r.sheets===1?'':'s'} · ${fmtB(r.bytes)}`);
    if(confirm('Finished! Open the output folder?'))api.reveal(dirOf(out));
+  }else if(t==='topdf'||t==='toword'){
+   setP('Converting…');
+   const res=t==='topdf'
+    ?await inv('to_pdf',{files:ok.map(f=>f.path),opts:{combine:$('tpCombine').checked,page:$('tpPage').value,marginMm:+$('tpMargin').value||0,outDir:pOut}})
+    :await inv('pdf_to_word',{files:ok.map(f=>f.path),method:$('twMethod').value,outDir:pOut});
+   let good=0,first=null;
+   PDF[t].forEach(f=>{f.note='';f.noteCls=''});
+   res.forEach(r=>{const f=PDF[t].find(x=>x.path===r.file);if(!f)return;
+    if(r.error){f.note='Failed: '+r.error;f.noteCls='er'}
+    else{good++;first=first||r.out;f.note=`→ saved as ${baseName(r.out)} · ${r.engine}`;f.noteCls='ok'}});
+   pRender(true);$('pBar').firstChild.style.width='100%';
+   if(good){setP(`${good} of ${ok.length} converted`+(good<ok.length?' (see the red messages)':''));if(confirm('Finished! Open the output folder?'))api.reveal(dirOf(first))}
+   else setP('Nothing could be converted');
   }else{
    setP('Compressing…');
    const res=await pdfApi.comp(ok.map(f=>f.path),$('cLevel').value,pOut);
@@ -346,6 +468,21 @@ $('pGo').onclick=async()=>{if(isPg(tool))return pgSave();const t=tool,ok=PDF[t].
   }
  }catch(e){alert(String(e));setP('Failed')}
  finally{pBusy=false;pRender(true)}};
+
+/* ---------- To PDF / PDF to Word ---------- */
+const CV_KIND={jpg:'Picture',jpeg:'Picture',png:'Picture',webp:'Picture',tif:'Picture',tiff:'Picture',bmp:'Picture',gif:'Picture',doc:'Word',docx:'Word',docm:'Word',rtf:'Word',odt:'Word',xls:'Excel',xlsx:'Excel',xlsm:'Excel',ods:'Excel',csv:'Excel',ppt:'PowerPoint',pptx:'PowerPoint',pps:'PowerPoint',ppsx:'PowerPoint',odp:'PowerPoint'};
+const CV_EXT=Object.keys(CV_KIND);let ENG=null;
+const extOf=p=>(p.split('.').pop()||'').toLowerCase();
+function convAdd(paths){const L=PDF.topdf,list=(paths||[]).filter(p=>CV_KIND[extOf(p)]&&!L.some(f=>f.path===p));
+ if(!list.length){setP('Add pictures, Word, Excel or PowerPoint files');return}
+ list.forEach(p=>L.push({path:p,kind:CV_KIND[extOf(p)]}));pRender()}
+async function convInit(){
+ if(!ENG){try{ENG=await inv('conv_engines')}catch(e){ENG={word:false,excel:false,powerpoint:false,libreoffice:false}}}
+ const via=(have,name)=>have?name:ENG.libreoffice?'LibreOffice':null,w=via(ENG.word,'Microsoft Word'),x=via(ENG.excel,'Microsoft Excel'),p=via(ENG.powerpoint,'Microsoft PowerPoint');
+ $('cvPdfEng').textContent='Pictures are converted by this app. Word files: '+(w||'not available')+'. Excel files: '+(x||'not available')+'. PowerPoint files: '+(p||'not available')+'.'+((w&&x&&p)?'':' To convert those, install Microsoft Office or the free LibreOffice (libreoffice.org).');
+ [...$('twMethod').options].forEach(o=>{o.disabled=(o.value==='word'&&!ENG.word)||(o.value==='libreoffice'&&!ENG.libreoffice)});
+ if($('twMethod').selectedOptions[0].disabled)$('twMethod').value='auto';
+ $('twHelp').textContent='Found on this computer: '+(ENG.word?'Microsoft Word':'no Microsoft Word')+', '+(ENG.libreoffice?'LibreOffice':'no LibreOffice')+'. Automatic uses Word if it is installed. Otherwise it saves the text of the PDF as editable paragraphs (pictures and tables are not kept), and uses LibreOffice for scanned PDFs. Choose LibreOffice to keep the exact look; each line of text then sits in its own box.'}
 
 /* ---------- Impose: booklet / n-up / repeat / split ---------- */
 const I_SHEETS=[['a6','A6'],['a5','A5'],['a4','A4'],['a3','A3'],['a2','A2'],['sra3','SRA3 (320 × 450 mm)'],['b5','B5'],['b4','B4'],['letter','Letter'],['legal','Legal'],['tabloid','Tabloid / Ledger'],['12x18','12 × 18 in'],['13x19','13 × 19 in'],['custom','Custom size…']];
@@ -422,7 +559,7 @@ function thumbOf(e,i){const k=e.path+'|'+i;if(THP.has(k))return THP.get(k);
  }catch(err){t={err:true,w:595,h:842,inkAll:0,inkIn:0}}
  THR.set(k,t);return t})();
  THP.set(k,p);return p}
-function pgGc(){const keep=new Set([...PDF.org,...PDF.blank,...PDF.impose].map(f=>f.path));
+function pgGc(){const keep=new Set([...PDF.org,...PDF.blank,...PDF.impose,...PDF.comp,...PDF.toword].map(f=>f.path));
  for(const[p,pr]of[...DOCS])if(!keep.has(p)){DOCS.delete(p);pr.then(e=>e.doc.destroy()).catch(()=>{})}
  for(const[k,t]of[...THR])if(!keep.has(k.slice(0,k.lastIndexOf('|')))){if(t.url)URL.revokeObjectURL(t.url);THR.delete(k);THP.delete(k)}}
 const Q=[];let qRun=false;
@@ -578,4 +715,51 @@ async function pgSave(){const k=tool,s=PG[k],f=PDF[k][0];if(!s||!f||pBusy)return
   if(confirm('Finished! Open the output folder?'))api.reveal(dirOf(out))}
  catch(err){alert(String(err));setP('Failed')}
  finally{pBusy=false;pgRefresh(k,true)}}
+
+/* ---------- real previews for Compress / To PDF / PDF to Word ---------- */
+const PV_KIND_COL={Word:'#2b579a',Excel:'#217346',PowerPoint:'#d24726'};
+const pvFit=t=>{const k=Math.min(120/t.w,169/t.h);return`width:${(t.w*k).toFixed(1)}px;height:${(t.h*k).toFixed(1)}px`};
+const pvImg=t=>t.url?`<img draggable="false" src="${t.url}" style="${pvFit(t)}">`:`<div class="bp" style="${pvFit(t)}">Can’t show this page</div>`;
+function engOf(kind){if(!ENG)return undefined;const k={Word:'word',Excel:'excel',PowerPoint:'powerpoint'}[kind];return ENG[k]?'Microsoft '+kind:ENG.libreoffice?'LibreOffice':null}
+function pvHtml(L){
+ if(tool==='comp'||tool==='toword')return L.map((f,i)=>{
+  if(f.error)return`<div class="pr bad" data-i="${i}"><div class="nm"><b title="${esc(f.path)}">${esc(baseName(f.path))}</b><small class="er">${esc(f.error)}</small></div><button data-a="rm">✕</button></div>`;
+  const lim=f.all?f.pages:Math.min(f.pages,12),cells=[];
+  for(let n=0;n<lim;n++){const t=THR.get(f.path+'|'+n);
+   cells.push(`<div class="pvp" data-n="${n}"${t?' data-d="1"':''}><div class="th">${t?pvImg(t):`<div class="bp" style="${pvFit({w:595,h:842})}">…</div>`}</div><div class="pn">Page ${n+1}</div></div>`)}
+  return`<div class="pr pvc" data-i="${i}"><div class="pvh"><div class="nm"><b title="${esc(f.path)}">${esc(baseName(f.path))}</b><small>${f.pages} page${f.pages===1?'':'s'} · ${fmtB(f.bytes)}</small>${f.note?` <small class="${f.noteCls||''}">${esc(f.note)}</small>`:''}</div><button data-a="rm">✕</button></div><div class="pvg" data-p="${esc(f.path)}">${cells.join('')}</div>${f.pages>lim?`<button class="pvmore" data-a="more">Show all ${f.pages} pages</button>`:''}</div>`}).join('');
+ if(tool==='topdf'){
+  const pg=$('tpPage').value,mm=Math.max(0,+$('tpMargin').value||0),comb=$('tpCombine').checked,pics=L.filter(f=>f.kind==='Picture').length;
+  let n=0;
+  const tiles=L.map((f,i)=>{
+   if(f.error)return'';
+   const nm=esc(baseName(f.path)),rm=`<button class="rm" data-a="rm" title="Remove">✕</button>`;
+   if(f.kind==='Picture'){n++;
+    const sheet=`<div class="sheet" data-pg="${pg}" data-mm="${mm}" style="width:100px;height:140px"><img src="${fileUrl(f.path)}" alt=""></div>`;
+    return`<div class="pr pvt" data-i="${i}">${rm}<div class="th">${sheet}</div><div class="nmt" title="${esc(f.path)}">${nm}</div><div class="sub${f.note?(f.noteCls||''):''}">${f.note?esc(f.note):comb&&pics>1?`Page ${n} of the combined PDF`:'Becomes its own PDF'}</div></div>`}
+   const eng=engOf(f.kind),sub=f.note?esc(f.note):eng===null?'Needs Microsoft Office or LibreOffice':eng?`Converted with ${eng}`:'';
+   return`<div class="pr pvt" data-i="${i}">${rm}<div class="th"><div class="docT"><i style="background:${PV_KIND_COL[f.kind]||'#667'}">${esc(extOf(f.path).toUpperCase())}</i><u></u><u></u><u></u><u></u><span>Preview not available</span></div></div><div class="nmt" title="${esc(f.path)}">${nm}</div><div class="sub${f.note?(f.noteCls||''):eng===null?' er':''}">${sub}</div></div>`}).join('');
+  const note=L.length?`<div class="pvnote">${comb&&pics>1?`${pics} pictures will be combined into one PDF, one picture per page.`:'Each file becomes its own PDF.'} The page previews show exactly how each picture will sit on its page.</div>`:'';
+  return note+tiles}
+ return''}
+const ioPv=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){ioPv.unobserve(en.target);const g=en.target.closest('.pvg');if(g)pvQueue(g.dataset.p,+en.target.dataset.n,en.target)}}),{root:$('pBody'),rootMargin:'500px'});
+const PVQ=[];let pvRun=false;
+function pvQueue(path,i,el){PVQ.push({path,i,el});if(!pvRun)pvPump()}
+async function pvPump(){pvRun=true;
+ while(PVQ.length){const{path,i,el}=PVQ.shift();if(!el.isConnected)continue;
+  let html;try{const e=await pgDoc(path),t=await thumbOf(e,i);html=pvImg(t)}catch(err){html='<div class="bp">Can’t show this page</div>'}
+  if(el.isConnected){el.querySelector('.th').innerHTML=html;el.dataset.d='1'}
+  await new Promise(r=>setTimeout(r))}
+ pvRun=false}
+function pvAfter(){$('pList').classList.toggle('tiles',tool==='topdf');pgGc();
+ if(tool!=='comp'&&tool!=='toword')return;
+ $('pList').querySelectorAll('.pvp:not([data-d])').forEach(el=>ioPv.observe(el))}
+$('pList').addEventListener('error',e=>{const im=e.target;if(im&&im.tagName==='IMG'&&im.closest('.pvt')){const sp=document.createElement('span');sp.className='bp';sp.textContent='Preview not available for this picture';im.replaceWith(sp)}},true);
+$('pList').addEventListener('load',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const sh=im.closest('.sheet');if(!sh)return;
+ const nw=im.naturalWidth,nh=im.naturalHeight;if(!nw||!nh)return;
+ const pg=sh.dataset.pg,m=Math.min(Math.max(0,+sh.dataset.mm||0)*72/25.4,200);let pw,ph;
+ if(pg==='fit'){const k=Math.min(.75,14000/Math.max(nw,nh));pw=nw*k+2*m;ph=nh*k+2*m}
+ else{[pw,ph]=pg==='letter'?[612,792]:[595,842];if(nw>nh)[pw,ph]=[ph,pw]}
+ const s=Math.min(170/pw,228/ph);sh.style.width=(pw*s).toFixed(1)+'px';sh.style.height=(ph*s).toFixed(1)+'px';sh.style.padding=(m*s).toFixed(1)+'px'},true);
+['input','change'].forEach(ev=>$('o-topdf').addEventListener(ev,()=>{if(tool==='topdf')pRender(true)}));
 </script></body></html>

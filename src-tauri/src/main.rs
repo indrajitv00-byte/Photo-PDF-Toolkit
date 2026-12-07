@@ -1,4 +1,5 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+mod convert;
 mod imgproc;
 mod impose;
 mod pages;
@@ -134,6 +135,44 @@ async fn pdf_arrange(
         .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+async fn conv_engines() -> Result<convert::Engines, String> {
+    tauri::async_runtime::spawn_blocking(convert::engines)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn to_pdf(
+    app: tauri::AppHandle,
+    files: Vec<String>,
+    opts: convert::ToPdfOpts,
+) -> Result<Vec<convert::ConvRes>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        convert::to_pdf(&files, &opts, &|i, n| {
+            let _ = app.emit("pdf-progress", json!({ "i": i, "n": n }));
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+async fn pdf_to_word(
+    app: tauri::AppHandle,
+    files: Vec<String>,
+    method: String,
+    out_dir: Option<String>,
+) -> Result<Vec<convert::ConvRes>, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        convert::pdf_to_word(&files, &method, out_dir.as_deref(), &|i, n| {
+            let _ = app.emit("pdf-progress", json!({ "i": i, "n": n }));
+        })
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -149,7 +188,10 @@ fn main() {
             impose_sizes,
             impose_plan,
             pdf_impose,
-            pdf_arrange
+            pdf_arrange,
+            conv_engines,
+            to_pdf,
+            pdf_to_word
         ])
         .run(tauri::generate_context!())
         .expect("error while running Photo and PDF Toolkit");
