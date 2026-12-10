@@ -240,7 +240,9 @@ pub fn merge(paths: &[String], out: &str) -> Result<MergeOut, String> {
     target.prune_objects();
     target.renumber_objects();
     target.compress();
-    target.save(out).map_err(|e| format!("Could not save: {e}"))?;
+    target
+        .save(out)
+        .map_err(|e| format!("Could not save: {e}"))?;
 
     Ok(MergeOut {
         pages: kids.len() as u32,
@@ -255,8 +257,16 @@ fn parse_part(tok: &str, total: u32) -> Result<Vec<u32>, String> {
     let t = tok.trim();
     let bad = || format!("“{t}” is not a valid page range.");
     let (a, b) = if let Some((l, r)) = t.split_once('-') {
-        let a = if l.trim().is_empty() { 1 } else { l.trim().parse::<u32>().map_err(|_| bad())? };
-        let b = if r.trim().is_empty() { total } else { r.trim().parse::<u32>().map_err(|_| bad())? };
+        let a = if l.trim().is_empty() {
+            1
+        } else {
+            l.trim().parse::<u32>().map_err(|_| bad())?
+        };
+        let b = if r.trim().is_empty() {
+            total
+        } else {
+            r.trim().parse::<u32>().map_err(|_| bad())?
+        };
         (a, b)
     } else {
         let n = t.parse::<u32>().map_err(|_| bad())?;
@@ -281,7 +291,11 @@ fn label(pages: &[u32]) -> String {
             i += 1;
             end = pages[i];
         }
-        parts.push(if start == end { format!("{start}") } else { format!("{start}-{end}") });
+        parts.push(if start == end {
+            format!("{start}")
+        } else {
+            format!("{start}-{end}")
+        });
         i += 1;
     }
     format!("p{}", parts.join("_"))
@@ -371,7 +385,10 @@ fn recompress(s: &Stream, quality: u8, max_side: u32) -> Option<(Vec<u8>, u32, u
     if !name_is(d, b"Subtype", "Image") {
         return None;
     }
-    if d.has(b"Mask") || d.has(b"Decode") || matches!(d.get(b"ImageMask"), Ok(Object::Boolean(true))) {
+    if d.has(b"Mask")
+        || d.has(b"Decode")
+        || matches!(d.get(b"ImageMask"), Ok(Object::Boolean(true)))
+    {
         return None;
     }
     let w = u32::try_from(int_of(d, b"Width")?).ok()?;
@@ -413,7 +430,10 @@ fn recompress(s: &Stream, quality: u8, max_side: u32) -> Option<(Vec<u8>, u32, u
     let longest = w.max(h);
     let (nw, nh) = if longest > max_side {
         let k = max_side as f64 / longest as f64;
-        (((w as f64 * k).round() as u32).max(1), ((h as f64 * k).round() as u32).max(1))
+        (
+            ((w as f64 * k).round() as u32).max(1),
+            ((h as f64 * k).round() as u32).max(1),
+        )
     } else {
         (w, h)
     };
@@ -427,10 +447,13 @@ fn recompress(s: &Stream, quality: u8, max_side: u32) -> Option<(Vec<u8>, u32, u
     {
         let mut enc = image::codecs::jpeg::JpegEncoder::new_with_quality(&mut buf, quality);
         match &img {
-            DynamicImage::ImageLuma8(g) => enc.encode(g.as_raw(), nw, nh, ExtendedColorType::L8).ok()?,
+            DynamicImage::ImageLuma8(g) => {
+                enc.encode(g.as_raw(), nw, nh, ExtendedColorType::L8).ok()?
+            }
             other => {
                 let rgb = other.to_rgb8();
-                enc.encode(rgb.as_raw(), nw, nh, ExtendedColorType::Rgb8).ok()?
+                enc.encode(rgb.as_raw(), nw, nh, ExtendedColorType::Rgb8)
+                    .ok()?
             }
         }
     }
@@ -473,7 +496,10 @@ fn compress_one(path: &str, lvl: &str, out_dir: Option<&str>) -> CompressRes {
     doc.delete_zero_length_streams();
     doc.compress();
 
-    let out = unique_path(&out_folder(path, out_dir), &format!("{}_compressed", stem(path)));
+    let out = unique_path(
+        &out_folder(path, out_dir),
+        &format!("{}_compressed", stem(path)),
+    );
     if let Err(e) = doc.save(&out) {
         return fail(format!("Could not save: {e}"));
     }

@@ -61,7 +61,9 @@ fn as_int(doc: &Document, o: &Object) -> Option<i64> {
 
 /// true for annotations that would point at pages/fields that no longer exist
 fn is_dead_annot(doc: &Document, o: &Object) -> bool {
-    let Ok((_, a)) = doc.dereference(o) else { return false };
+    let Ok((_, a)) = doc.dereference(o) else {
+        return false;
+    };
     let Ok(d) = a.as_dict() else { return false };
     match d.get(b"Subtype").ok().and_then(|s| s.as_name().ok()) {
         Some(b"Widget") => true,
@@ -72,7 +74,10 @@ fn is_dead_annot(doc: &Document, o: &Object) -> bool {
             if let Ok(act) = d.get(b"A") {
                 if let Ok((_, act)) = doc.dereference(act) {
                     if let Ok(ad) = act.as_dict() {
-                        return matches!(ad.get(b"S").ok().and_then(|s| s.as_name().ok()), Some(b"GoTo"));
+                        return matches!(
+                            ad.get(b"S").ok().and_then(|s| s.as_name().ok()),
+                            Some(b"GoTo")
+                        );
                     }
                 }
             }
@@ -126,7 +131,11 @@ pub fn arrange(path: &str, specs: &[PageSpec], out: &str) -> Result<ArrangeOut, 
             .and_then(|d| d.get(b"Annots").ok())
             .and_then(|a| doc.dereference(a).ok().map(|x| x.1.clone()))
             .and_then(|a| a.as_array().ok().cloned());
-        let kept = annots.map(|v| v.into_iter().filter(|a| !is_dead_annot(&doc, a)).collect::<Vec<_>>());
+        let kept = annots.map(|v| {
+            v.into_iter()
+                .filter(|a| !is_dead_annot(&doc, a))
+                .collect::<Vec<_>>()
+        });
         if let Ok(d) = doc.get_dictionary_mut(pid) {
             for (k, v) in add {
                 d.set(k.to_vec(), v);
@@ -153,7 +162,11 @@ pub fn arrange(path: &str, specs: &[PageSpec], out: &str) -> Result<ArrangeOut, 
     for s in specs {
         let pid = pages[s.src];
         let base = originals[s.src].clone();
-        let base_rot = base.get(b"Rotate").ok().and_then(|o| as_int(&doc, o)).unwrap_or(0);
+        let base_rot = base
+            .get(b"Rotate")
+            .ok()
+            .and_then(|o| as_int(&doc, o))
+            .unwrap_or(0);
         let rot = (((base_rot + s.rot as i64) % 360) + 360) % 360;
 
         let mut d: Dictionary = if s.blank {
@@ -164,7 +177,15 @@ pub fn arrange(path: &str, specs: &[PageSpec], out: &str) -> Result<ArrangeOut, 
             if let Ok(mb) = base.get(b"MediaBox") {
                 n.set("MediaBox", mb.clone());
             } else {
-                n.set("MediaBox", vec![0.into(), 0.into(), Object::Real(595.276), Object::Real(841.89)]);
+                n.set(
+                    "MediaBox",
+                    vec![
+                        0.into(),
+                        0.into(),
+                        Object::Real(595.276),
+                        Object::Real(841.89),
+                    ],
+                );
             }
             if let Ok(cb) = base.get(b"CropBox") {
                 n.set("CropBox", cb.clone());
@@ -194,7 +215,9 @@ pub fn arrange(path: &str, specs: &[PageSpec], out: &str) -> Result<ArrangeOut, 
     // 3. flat page tree + remove things that point at pages by number or reference
     let count = kids.len() as i64;
     {
-        let rp = doc.get_dictionary_mut(root_pages).map_err(|e| e.to_string())?;
+        let rp = doc
+            .get_dictionary_mut(root_pages)
+            .map_err(|e| e.to_string())?;
         rp.set("Kids", Object::Array(kids));
         rp.set("Count", Object::Integer(count));
         for k in INHERIT {
@@ -203,8 +226,16 @@ pub fn arrange(path: &str, specs: &[PageSpec], out: &str) -> Result<ArrangeOut, 
     }
     if let Ok(c) = doc.get_dictionary_mut(catalog_id) {
         for k in [
-            "Outlines", "Names", "Dests", "AcroForm", "OpenAction", "PageLabels", "StructTreeRoot",
-            "MarkInfo", "Threads", "AA",
+            "Outlines",
+            "Names",
+            "Dests",
+            "AcroForm",
+            "OpenAction",
+            "PageLabels",
+            "StructTreeRoot",
+            "MarkInfo",
+            "Threads",
+            "AA",
         ] {
             c.remove(k.as_bytes());
         }
@@ -212,9 +243,13 @@ pub fn arrange(path: &str, specs: &[PageSpec], out: &str) -> Result<ArrangeOut, 
 
     doc.prune_objects();
     doc.compress();
-    doc.save(out).map_err(|e| format!("Could not save the PDF: {}", e))?;
+    doc.save(out)
+        .map_err(|e| format!("Could not save the PDF: {}", e))?;
     let bytes = std::fs::metadata(out).map(|m| m.len()).unwrap_or(0);
-    Ok(ArrangeOut { pages: specs.len(), bytes })
+    Ok(ArrangeOut {
+        pages: specs.len(),
+        bytes,
+    })
 }
 
 #[cfg(test)]
@@ -227,7 +262,9 @@ mod tests {
     fn sample(n: usize, path: &str) {
         let mut doc = Document::with_version("1.5");
         let pages_id = doc.new_object_id();
-        let font = doc.add_object(dictionary! { "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica" });
+        let font = doc.add_object(
+            dictionary! { "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica" },
+        );
         let res = doc.add_object(dictionary! { "Font" => dictionary! { "F1" => font } });
         let mut kids = vec![];
         for i in 0..n {
@@ -260,7 +297,10 @@ mod tests {
 
     fn texts(path: &str) -> Vec<String> {
         let d = Document::load(path).unwrap();
-        d.get_pages().keys().map(|&n| d.extract_text(&[n]).unwrap_or_default().trim().to_string()).collect()
+        d.get_pages()
+            .keys()
+            .map(|&n| d.extract_text(&[n]).unwrap_or_default().trim().to_string())
+            .collect()
     }
 
     #[test]
@@ -270,11 +310,31 @@ mod tests {
         let out = dir.join("pg_out.pdf").to_string_lossy().to_string();
         sample(5, &src);
         let specs = vec![
-            PageSpec { src: 3, rot: 0, blank: false },
-            PageSpec { src: 0, rot: 90, blank: false },
-            PageSpec { src: 0, rot: -90, blank: false }, // duplicate of page 1, other direction
-            PageSpec { src: 2, rot: 0, blank: true },    // new blank page
-            PageSpec { src: 4, rot: 180, blank: false },
+            PageSpec {
+                src: 3,
+                rot: 0,
+                blank: false,
+            },
+            PageSpec {
+                src: 0,
+                rot: 90,
+                blank: false,
+            },
+            PageSpec {
+                src: 0,
+                rot: -90,
+                blank: false,
+            }, // duplicate of page 1, other direction
+            PageSpec {
+                src: 2,
+                rot: 0,
+                blank: true,
+            }, // new blank page
+            PageSpec {
+                src: 4,
+                rot: 180,
+                blank: false,
+            },
         ];
         let r = arrange(&src, &specs, &out).unwrap();
         assert_eq!(r.pages, 5);
@@ -284,7 +344,14 @@ mod tests {
         assert_eq!(texts(&out), vec!["P3", "P0", "P0", "", "P4"]);
         let rots: Vec<i64> = pages
             .values()
-            .map(|&id| d.get_dictionary(id).unwrap().get(b"Rotate").ok().and_then(|o| o.as_i64().ok()).unwrap_or(0))
+            .map(|&id| {
+                d.get_dictionary(id)
+                    .unwrap()
+                    .get(b"Rotate")
+                    .ok()
+                    .and_then(|o| o.as_i64().ok())
+                    .unwrap_or(0)
+            })
             .collect();
         assert_eq!(rots, vec![0, 90, 270, 0, 180]);
         // every page keeps its fonts through the inherited Resources
@@ -301,28 +368,49 @@ mod tests {
         let mut doc = Document::with_version("1.5");
         let root = doc.new_object_id();
         let mid = doc.new_object_id();
-        let font = doc.add_object(dictionary! { "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica" });
+        let font = doc.add_object(
+            dictionary! { "Type" => "Font", "Subtype" => "Type1", "BaseFont" => "Helvetica" },
+        );
         let mut kids = vec![];
         for i in 0..3 {
-            let c = doc.add_object(Stream::new(dictionary! {}, format!("BT /F1 12 Tf 10 10 Td (N{}) Tj ET", i).into_bytes()));
+            let c = doc.add_object(Stream::new(
+                dictionary! {},
+                format!("BT /F1 12 Tf 10 10 Td (N{}) Tj ET", i).into_bytes(),
+            ));
             let link = doc.add_object(dictionary! { "Type" => "Annot", "Subtype" => "Link", "Rect" => vec![0.into(), 0.into(), 5.into(), 5.into()], "Dest" => vec![Object::Integer(0)] });
             let uri = doc.add_object(dictionary! { "Type" => "Annot", "Subtype" => "Link", "Rect" => vec![0.into(), 0.into(), 5.into(), 5.into()], "A" => dictionary! { "S" => "URI", "URI" => Object::string_literal("https://example.com") } });
             let p = doc.add_object(dictionary! { "Type" => "Page", "Parent" => mid, "Contents" => c, "Annots" => vec![link.into(), uri.into()] });
             kids.push(Object::from(p));
         }
-        doc.objects.insert(mid, Object::Dictionary(dictionary! {
-            "Type" => "Pages", "Parent" => root, "Kids" => kids, "Count" => 3,
-            "MediaBox" => vec![0.into(), 0.into(), 300.into(), 400.into()], "Rotate" => 90,
-            "Resources" => dictionary! { "Font" => dictionary! { "F1" => font } },
-        }));
-        doc.objects.insert(root, Object::Dictionary(dictionary! { "Type" => "Pages", "Kids" => vec![mid.into()], "Count" => 3 }));
+        doc.objects.insert(
+            mid,
+            Object::Dictionary(dictionary! {
+                "Type" => "Pages", "Parent" => root, "Kids" => kids, "Count" => 3,
+                "MediaBox" => vec![0.into(), 0.into(), 300.into(), 400.into()], "Rotate" => 90,
+                "Resources" => dictionary! { "Font" => dictionary! { "F1" => font } },
+            }),
+        );
+        doc.objects.insert(
+            root,
+            Object::Dictionary(
+                dictionary! { "Type" => "Pages", "Kids" => vec![mid.into()], "Count" => 3 },
+            ),
+        );
         let cat = doc.add_object(dictionary! { "Type" => "Catalog", "Pages" => root });
         doc.trailer.set("Root", cat);
         doc.save(&src).unwrap();
 
         let specs = vec![
-            PageSpec { src: 2, rot: 0, blank: false },
-            PageSpec { src: 0, rot: 90, blank: false },
+            PageSpec {
+                src: 2,
+                rot: 0,
+                blank: false,
+            },
+            PageSpec {
+                src: 0,
+                rot: 90,
+                blank: false,
+            },
         ];
         arrange(&src, &specs, &out).unwrap();
         let d = Document::load(&out).unwrap();
@@ -347,6 +435,15 @@ mod tests {
         let out = dir.join("pg_out2.pdf").to_string_lossy().to_string();
         sample(2, &src);
         assert!(arrange(&src, &[], &out).is_err());
-        assert!(arrange(&src, &[PageSpec { src: 9, rot: 0, blank: false }], &out).is_err());
+        assert!(arrange(
+            &src,
+            &[PageSpec {
+                src: 9,
+                rot: 0,
+                blank: false
+            }],
+            &out
+        )
+        .is_err());
     }
 }

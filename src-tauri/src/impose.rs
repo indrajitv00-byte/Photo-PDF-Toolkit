@@ -174,7 +174,11 @@ pub fn parse_pages(spec: &str, n: usize) -> Result<Vec<usize>, String> {
             (a, a)
         };
         if a == 0 || b == 0 || a > n || b > n {
-            return Err(format!("Page {} is outside this PDF (it has {} pages)", a.max(b), n));
+            return Err(format!(
+                "Page {} is outside this PDF (it has {} pages)",
+                a.max(b),
+                n
+            ));
         }
         if a <= b {
             out.extend((a - 1)..b);
@@ -213,7 +217,11 @@ fn place(pw: f64, ph: f64, c: &R, o: &Opts, can_rot: bool) -> (R, f64, bool) {
             s0
         }
     };
-    let (w, h) = if rot { (ph * s, pw * s) } else { (pw * s, ph * s) };
+    let (w, h) = if rot {
+        (ph * s, pw * s)
+    } else {
+        (pw * s, ph * s)
+    };
     (
         R {
             x: c.x + (c.w - w) / 2.0,
@@ -265,7 +273,10 @@ fn grid(w: f64, h: f64, o: &Opts, cols: usize, rows: usize) -> Result<Vec<R>, St
 fn sheet_dims(o: &Opts, first: (f64, f64), cols: usize, rows: usize) -> Result<(f64, f64), String> {
     let m = o.margin.max(0.0) * MM;
     if o.sheet == "auto" && o.mode == "booklet" {
-        return Ok((2.0 * first.0 + o.gap_x.max(0.0) * MM + 2.0 * m, first.1 + 2.0 * m));
+        return Ok((
+            2.0 * first.0 + o.gap_x.max(0.0) * MM + 2.0 * m,
+            first.1 + 2.0 * m,
+        ));
     }
     let (pw, ph) = if o.sheet == "custom" {
         (o.custom_w, o.custom_h)
@@ -276,7 +287,11 @@ fn sheet_dims(o: &Opts, first: (f64, f64), cols: usize, rows: usize) -> Result<(
         return Err("The custom sheet size is too small".into());
     }
     let (sw, sl) = (pw.min(ph) * MM, pw.max(ph) * MM); // short, long side in pt
-    let orient = if o.orient == "auto" && o.mode == "booklet" { "landscape" } else { o.orient.as_str() };
+    let orient = if o.orient == "auto" && o.mode == "booklet" {
+        "landscape"
+    } else {
+        o.orient.as_str()
+    };
     match orient {
         "portrait" => Ok((sw, sl)),
         "landscape" => Ok((sl, sw)),
@@ -301,7 +316,17 @@ fn sheet_dims(o: &Opts, first: (f64, f64), cols: usize, rows: usize) -> Result<(
 }
 
 fn blank_cell(c: &R) -> Cell {
-    Cell { src: None, x: c.x, y: c.y, w: c.w, h: c.h, scale: 1.0, rot: false, crop: None, clip: None }
+    Cell {
+        src: None,
+        x: c.x,
+        y: c.y,
+        w: c.w,
+        h: c.h,
+        scale: 1.0,
+        rot: false,
+        crop: None,
+        clip: None,
+    }
 }
 
 /// `sizes` = effective (rotation applied) width/height in points of every source page
@@ -323,7 +348,11 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
         "booklet" => {
             let (w, h) = sheet_dims(&o, first, 2, 1)?;
             let cells = grid(w, h, &o, 2, 1)?;
-            let sec = if o.section == 0 { usize::MAX } else { ((o.section as usize + 3) / 4 * 4).max(4) };
+            let sec = if o.section == 0 {
+                usize::MAX
+            } else {
+                ((o.section as usize + 3) / 4 * 4).max(4)
+            };
             let creep = o.creep.max(0.0) * MM;
             let mut total_blank = 0;
             for (si, chunk) in sel.chunks(sec).enumerate() {
@@ -333,7 +362,11 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
                     total_blank += 1;
                 }
                 let n = p.len();
-                let nsec = if sec == usize::MAX { 1 } else { (sel.len() + sec - 1) / sec };
+                let nsec = if sec == usize::MAX {
+                    1
+                } else {
+                    (sel.len() + sec - 1) / sec
+                };
                 for i in 0..n / 4 {
                     let sides = [
                         (p[n - 1 - 2 * i], p[2 * i], "front"),
@@ -358,7 +391,11 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
                                         scale: s,
                                         rot: false,
                                         crop: None,
-                                        clip: if o.scale == "actual" { Some([cells[k].x, cells[k].y, cells[k].w, cells[k].h]) } else { None },
+                                        clip: if o.scale == "actual" {
+                                            Some([cells[k].x, cells[k].y, cells[k].w, cells[k].h])
+                                        } else {
+                                            None
+                                        },
                                     });
                                 }
                                 None => cs.push(blank_cell(&cells[k])),
@@ -369,7 +406,13 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
                         } else {
                             format!("Sheet {} · {}", i + 1, side)
                         };
-                        sheets.push(Sheet { w, h, label, cells: cs, fold: true });
+                        sheets.push(Sheet {
+                            w,
+                            h,
+                            label,
+                            cells: cs,
+                            fold: true,
+                        });
                     }
                 }
             }
@@ -383,7 +426,10 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
             if o.creep > 0.0 {
                 notes.push("Creep is applied per nested sheet; the innermost sheet moves furthest toward the spine.".into());
             }
-            notes.push("Print double-sided and flip on the short edge. Fold and nest the sheets in order.".into());
+            notes.push(
+                "Print double-sided and flip on the short edge. Fold and nest the sheets in order."
+                    .into(),
+            );
         }
         "nup" | "repeat" => {
             let cols = o.cols.clamp(1, 20) as usize;
@@ -403,7 +449,11 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
                     scale: s,
                     rot,
                     crop: None,
-                    clip: if o.scale == "actual" { Some([c.x, c.y, c.w, c.h]) } else { None },
+                    clip: if o.scale == "actual" {
+                        Some([c.x, c.y, c.w, c.h])
+                    } else {
+                        None
+                    },
                 }
             };
             if o.mode == "nup" {
@@ -414,7 +464,13 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
                             None => blank_cell(&cells[k]),
                         })
                         .collect();
-                    sheets.push(Sheet { w, h, label: format!("Sheet {}", si + 1), cells: cs, fold: false });
+                    sheets.push(Sheet {
+                        w,
+                        h,
+                        label: format!("Sheet {}", si + 1),
+                        cells: cs,
+                        fold: false,
+                    });
                 }
             } else {
                 for (si, &idx) in sel.iter().enumerate() {
@@ -447,9 +503,25 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
                     sheet_dims(&o, (tw, th), 1, 1)?
                 };
                 let area = if o.sheet == "auto" {
-                    R { x: 0.0, y: 0.0, w: tw, h: th }
+                    R {
+                        x: 0.0,
+                        y: 0.0,
+                        w: tw,
+                        h: th,
+                    }
                 } else {
-                    let g = grid(sw, sh, &Opts { mode: "split".into(), cols: 1, rows: 1, ..o.clone() }, 1, 1)?;
+                    let g = grid(
+                        sw,
+                        sh,
+                        &Opts {
+                            mode: "split".into(),
+                            cols: 1,
+                            rows: 1,
+                            ..o.clone()
+                        },
+                        1,
+                        1,
+                    )?;
                     g[0]
                 };
                 let mut tiles: Vec<(usize, usize)> = Vec::new(); // (col, row)
@@ -473,7 +545,19 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
                     let cx = c as f64 * (tw - ov);
                     let cy = ph - (r as f64 * (th - ov) + th); // bottom edge in PDF space
                     let (rr, s, _) = place(tw, th, &area, &o, false);
-                    let (rr, s) = if o.sheet == "auto" { (R { x: 0.0, y: 0.0, w: tw, h: th }, 1.0) } else { (rr, s) };
+                    let (rr, s) = if o.sheet == "auto" {
+                        (
+                            R {
+                                x: 0.0,
+                                y: 0.0,
+                                w: tw,
+                                h: th,
+                            },
+                            1.0,
+                        )
+                    } else {
+                        (rr, s)
+                    };
                     sheets.push(Sheet {
                         w: sw,
                         h: sh,
@@ -498,7 +582,13 @@ pub fn make_plan(sizes: &[(f64, f64)], opts: &Opts) -> Result<Plan, String> {
     }
 
     let total = sheets.len();
-    Ok(Plan { sheets, total, source_pages: sizes.len(), selected: sel.len(), notes })
+    Ok(Plan {
+        sheets,
+        total,
+        source_pages: sizes.len(),
+        selected: sel.len(),
+        notes,
+    })
 }
 
 // -------------------------------------------------------------- PDF reading
@@ -542,7 +632,12 @@ fn rect_of(doc: &Document, o: &Object) -> Option<[f64; 4]> {
     if v.len() != 4 {
         return None;
     }
-    Some([v[0].min(v[2]), v[1].min(v[3]), v[0].max(v[2]), v[1].max(v[3])])
+    Some([
+        v[0].min(v[2]),
+        v[1].min(v[3]),
+        v[0].max(v[2]),
+        v[1].max(v[3]),
+    ])
 }
 
 fn geo(doc: &Document, id: ObjectId) -> Geo {
@@ -556,8 +651,20 @@ fn geo(doc: &Document, id: ObjectId) -> Geo {
         .unwrap_or(0);
     let rot = (rot / 90) * 90;
     let (w, h) = (b[2] - b[0], b[3] - b[1]);
-    let (ew, eh) = if rot == 90 || rot == 270 { (h, w) } else { (w, h) };
-    Geo { x0: b[0], y0: b[1], w, h, rot, ew, eh }
+    let (ew, eh) = if rot == 90 || rot == 270 {
+        (h, w)
+    } else {
+        (w, h)
+    };
+    Geo {
+        x0: b[0],
+        y0: b[1],
+        w,
+        h,
+        rot,
+        ew,
+        eh,
+    }
 }
 
 fn load(path: &str) -> Result<Document, String> {
@@ -588,7 +695,10 @@ pub fn sizes(path: &str) -> Result<SizesOut, String> {
     if v.is_empty() {
         return Err("This PDF has no pages".into());
     }
-    Ok(SizesOut { pages: v.len(), sizes: v })
+    Ok(SizesOut {
+        pages: v.len(),
+        sizes: v,
+    })
 }
 
 /// Preview plan containing every generated sheet.
@@ -614,8 +724,11 @@ fn fnum(v: f64) -> String {
 }
 
 fn make_form(doc: &mut Document, pid: ObjectId, g: &Geo) -> Result<ObjectId, String> {
-    let content = doc.get_page_content(pid).map_err(|e| format!("Could not read a page: {}", e))?;
-    let res = inherited(doc, pid, b"Resources").unwrap_or_else(|| Object::Dictionary(Dictionary::new()));
+    let content = doc
+        .get_page_content(pid)
+        .map_err(|e| format!("Could not read a page: {}", e))?;
+    let res =
+        inherited(doc, pid, b"Resources").unwrap_or_else(|| Object::Dictionary(Dictionary::new()));
     // matrix that turns the (possibly rotated) page box into a box at 0,0 of size ew x eh
     let m = match g.rot {
         90 => [0.0, -1.0, 1.0, 0.0, -g.y0, g.w + g.x0],
@@ -664,12 +777,40 @@ fn push_marks(c: &mut String, sh: &Sheet) {
     }
     c.push_str("q 0 G 0.3 w\n");
     for x in &xs {
-        let _ = writeln!(c, "{} {} m {} {} l S", fnum(*x), fnum(top + off), fnum(*x), fnum(top + off + len));
-        let _ = writeln!(c, "{} {} m {} {} l S", fnum(*x), fnum(bottom - off), fnum(*x), fnum(bottom - off - len));
+        let _ = writeln!(
+            c,
+            "{} {} m {} {} l S",
+            fnum(*x),
+            fnum(top + off),
+            fnum(*x),
+            fnum(top + off + len)
+        );
+        let _ = writeln!(
+            c,
+            "{} {} m {} {} l S",
+            fnum(*x),
+            fnum(bottom - off),
+            fnum(*x),
+            fnum(bottom - off - len)
+        );
     }
     for y in &ys {
-        let _ = writeln!(c, "{} {} m {} {} l S", fnum(left - off), fnum(*y), fnum(left - off - len), fnum(*y));
-        let _ = writeln!(c, "{} {} m {} {} l S", fnum(right + off), fnum(*y), fnum(right + off + len), fnum(*y));
+        let _ = writeln!(
+            c,
+            "{} {} m {} {} l S",
+            fnum(left - off),
+            fnum(*y),
+            fnum(left - off - len),
+            fnum(*y)
+        );
+        let _ = writeln!(
+            c,
+            "{} {} m {} {} l S",
+            fnum(right + off),
+            fnum(*y),
+            fnum(right + off + len),
+            fnum(*y)
+        );
     }
     c.push_str("Q\n");
 }
@@ -683,7 +824,12 @@ pub struct ImposeOut {
     pub selected: usize,
 }
 
-pub fn impose(path: &str, opts: &Opts, out: &str, progress: &dyn Fn(usize, usize)) -> Result<ImposeOut, String> {
+pub fn impose(
+    path: &str,
+    opts: &Opts,
+    out: &str,
+    progress: &dyn Fn(usize, usize),
+) -> Result<ImposeOut, String> {
     let mut doc = load(path)?;
     let ids: Vec<ObjectId> = doc.get_pages().values().copied().collect();
     if ids.is_empty() {
@@ -729,7 +875,14 @@ pub fn impose(path: &str, opts: &Opts, out: &str, progress: &dyn Fn(usize, usize
             let (cx, cy) = cell.crop.map(|b| (b[0], b[1])).unwrap_or((0.0, 0.0));
             c.push_str("q\n");
             if let Some(cl) = cell.clip {
-                let _ = writeln!(c, "{} {} {} {} re W n", fnum(cl[0]), fnum(cl[1]), fnum(cl[2]), fnum(cl[3]));
+                let _ = writeln!(
+                    c,
+                    "{} {} {} {} re W n",
+                    fnum(cl[0]),
+                    fnum(cl[1]),
+                    fnum(cl[2]),
+                    fnum(cl[3])
+                );
             }
             if cell.rot {
                 let _ = writeln!(
@@ -778,7 +931,9 @@ pub fn impose(path: &str, opts: &Opts, out: &str, progress: &dyn Fn(usize, usize
     }
 
     {
-        let pd = doc.get_dictionary_mut(pages_id).map_err(|e| e.to_string())?;
+        let pd = doc
+            .get_dictionary_mut(pages_id)
+            .map_err(|e| e.to_string())?;
         pd.set("Kids", Object::Array(kids));
         pd.set("Count", Object::Integer(total as i64));
         for k in [&b"Resources"[..], b"MediaBox", b"CropBox", b"Rotate"] {
@@ -807,9 +962,15 @@ pub fn impose(path: &str, opts: &Opts, out: &str, progress: &dyn Fn(usize, usize
     }
     doc.prune_objects();
     doc.compress();
-    doc.save(out).map_err(|e| format!("Could not save the PDF: {}", e))?;
+    doc.save(out)
+        .map_err(|e| format!("Could not save the PDF: {}", e))?;
     let bytes = std::fs::metadata(out).map(|m| m.len()).unwrap_or(0);
-    Ok(ImposeOut { sheets: total, bytes, source_pages: plan.source_pages, selected: plan.selected })
+    Ok(ImposeOut {
+        sheets: total,
+        bytes,
+        source_pages: plan.source_pages,
+        selected: plan.selected,
+    })
 }
 
 #[cfg(test)]
@@ -820,7 +981,10 @@ mod tests {
         vec![(595.28, 841.89); n]
     }
     fn order(plan: &Plan) -> Vec<Vec<Option<usize>>> {
-        plan.sheets.iter().map(|s| s.cells.iter().map(|c| c.src.map(|v| v + 1)).collect()).collect()
+        plan.sheets
+            .iter()
+            .map(|s| s.cells.iter().map(|c| c.src.map(|v| v + 1)).collect())
+            .collect()
     }
 
     #[test]
@@ -839,7 +1003,10 @@ mod tests {
 
     #[test]
     fn booklet_pads_and_rtl() {
-        let o = Opts { rtl: true, ..Opts::default() };
+        let o = Opts {
+            rtl: true,
+            ..Opts::default()
+        };
         let p = make_plan(&a4(6), &o).unwrap();
         assert_eq!(p.sheets.len(), 4);
         assert_eq!(order(&p)[0], vec![Some(1), None]);
@@ -847,20 +1014,34 @@ mod tests {
 
     #[test]
     fn pages_spec() {
-        assert_eq!(parse_pages("1-3, 5, 8-", 9).unwrap(), vec![0, 1, 2, 4, 7, 8]);
+        assert_eq!(
+            parse_pages("1-3, 5, 8-", 9).unwrap(),
+            vec![0, 1, 2, 4, 7, 8]
+        );
         assert!(parse_pages("12", 9).is_err());
         assert_eq!(parse_pages("3-1", 9).unwrap(), vec![2, 1, 0]);
     }
 
     #[test]
     fn nup_counts() {
-        let o = Opts { mode: "nup".into(), sheet: "a4".into(), cols: 2, rows: 2, ..Opts::default() };
+        let o = Opts {
+            mode: "nup".into(),
+            sheet: "a4".into(),
+            cols: 2,
+            rows: 2,
+            ..Opts::default()
+        };
         assert_eq!(make_plan(&a4(9), &o).unwrap().sheets.len(), 3);
     }
 
     #[test]
     fn split_tiles() {
-        let o = Opts { mode: "split".into(), cols: 2, rows: 2, ..Opts::default() };
+        let o = Opts {
+            mode: "split".into(),
+            cols: 2,
+            rows: 2,
+            ..Opts::default()
+        };
         assert_eq!(make_plan(&a4(2), &o).unwrap().sheets.len(), 8);
     }
 }

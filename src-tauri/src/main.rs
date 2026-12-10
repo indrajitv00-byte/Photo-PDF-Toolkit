@@ -29,7 +29,10 @@ async fn run(app: tauri::AppHandle, files: Vec<String>, opts: Opts) -> Result<Ru
             match imgproc::convert(f, i, &opts) {
                 Ok(true) => out.done += 1,
                 Ok(false) => out.skipped += 1,
-                Err(e) => out.failed.push(Fail { file: f.clone(), error: e }),
+                Err(e) => out.failed.push(Fail {
+                    file: f.clone(),
+                    error: e,
+                }),
             }
             let _ = app.emit("progress", json!({ "i": i + 1, "n": n }));
         }

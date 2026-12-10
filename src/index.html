@@ -296,7 +296,7 @@ body.pdf main,body.pdf aside,body.pdf footer,body.pdf #imgBtns{display:none}body
 <label>Page margin (mm)<input type="number" id="tpMargin" value="10" min="0" step="1"></label>
 <p id="cvPdfEng"></p></details>
 <details open id="o-toword" class="hide"><summary>Convert PDF to Word</summary>
-<label>Method<select id="twMethod"><option value="auto">Automatic (recommended)</option><option value="word">Microsoft Word</option><option value="basic">Editable text only (built in)</option><option value="libreoffice">LibreOffice (keeps the layout)</option></select></label>
+<label>Method<select id="twMethod"><option value="auto">Automatic (recommended)</option><option value="word">Microsoft Word</option><option value="basic">Editable text (built in, no empty pages)</option><option value="libreoffice">LibreOffice (keeps the layout)</option></select></label>
 <p id="twHelp"></p></details>
 <details open id="o-save" class="hide"><summary>Save to</summary>
 <label>Folder<button id="pPick" style="padding:5px 10px">Choose…</button></label><div id="pOutShow" style="font-size:12px;color:var(--mute);word-break:break-all">Same folder as original</div></details>
@@ -482,7 +482,7 @@ async function convInit(){
  $('cvPdfEng').textContent='Pictures are converted by this app. Word files: '+(w||'not available')+'. Excel files: '+(x||'not available')+'. PowerPoint files: '+(p||'not available')+'.'+((w&&x&&p)?'':' To convert those, install Microsoft Office or the free LibreOffice (libreoffice.org).');
  [...$('twMethod').options].forEach(o=>{o.disabled=(o.value==='word'&&!ENG.word)||(o.value==='libreoffice'&&!ENG.libreoffice)});
  if($('twMethod').selectedOptions[0].disabled)$('twMethod').value='auto';
- $('twHelp').textContent='Found on this computer: '+(ENG.word?'Microsoft Word':'no Microsoft Word')+', '+(ENG.libreoffice?'LibreOffice':'no LibreOffice')+'. Automatic uses Word if it is installed. Otherwise it saves the text of the PDF as editable paragraphs (pictures and tables are not kept), and uses LibreOffice for scanned PDFs. Choose LibreOffice to keep the exact look; each line of text then sits in its own box.'}
+ $('twHelp').textContent='Found on this computer: '+(ENG.word?'Microsoft Word':'no Microsoft Word')+', '+(ENG.libreoffice?'LibreOffice':'no LibreOffice')+'. Automatic tries Microsoft Word first to preserve the PDF appearance. Word may ask you to confirm PDF conversion; pages larger than Word’s 22-inch limit are scaled to fit. If Word cannot read the PDF, it tries the built-in editable-text converter, then LibreOffice.'}
 
 /* ---------- Impose: booklet / n-up / repeat / split ---------- */
 const I_SHEETS=[['a6','A6'],['a5','A5'],['a4','A4'],['a3','A3'],['a2','A2'],['sra3','SRA3 (320 × 450 mm)'],['b5','B5'],['b4','B4'],['letter','Letter'],['legal','Legal'],['tabloid','Tabloid / Ledger'],['12x18','12 × 18 in'],['13x19','13 × 19 in'],['custom','Custom size…']];
